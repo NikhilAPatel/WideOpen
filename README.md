@@ -41,6 +41,7 @@ five-component numbers were one of the starting points for this fit.
 
     echo 'DEVELOPMENT_TEAM = <your team>' > Local.xcconfig
     xcodegen generate && open WideOpen.xcodeproj
+    scripts/testflight.sh # internal-only build for the owner's own phone
     ./check.sh            # optics: CPU vs GPU, flat field, ray-traced ground truth
 
 Needs iOS 27.1 (hinge and fold APIs). The simulator runs depth on the CPU without tiles, so

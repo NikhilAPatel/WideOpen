@@ -30,11 +30,14 @@ targets:
         excludes: ["*.json"]
       - path: Models
         optional: true
-        excludes: ["*.md", "*.txt"]
+        excludes: ["*.md"] # the model licence ships beside the model
     info:
       path: App/Info.plist
       properties:
         UILaunchScreen: { UIColorName: LaunchGround }
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false # the app makes no network calls
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.napatel.wideopen
