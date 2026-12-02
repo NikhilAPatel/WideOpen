@@ -1,0 +1,10 @@
+Models/
+*.xcodeproj/
+build/
+.DS_Store
+*.mlmodelc
+DerivedData/
+Local.xcconfig
+# Made from Apple's simulator sample photos, which are not ours to publish.
+Results/before-after.jpg
+Results/duo-*.png

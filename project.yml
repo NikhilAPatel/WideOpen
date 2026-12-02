@@ -1,0 +1,51 @@
+name: WideOpen
+options:
+  bundleIdPrefix: com.napatel
+  deploymentTarget: { iOS: "27.1", macOS: "27.0" }
+  createIntermediateGroups: true
+configFiles:
+  Debug: Config.xcconfig
+  Release: Config.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MTL_FAST_MATH: YES
+targets:
+  lensbench:
+    type: tool
+    platform: macOS
+    sources: [Engine, Bench]
+    settings:
+      base:
+        PRODUCT_NAME: lensbench
+        ENABLE_HARDENED_RUNTIME: NO
+        CODE_SIGN_IDENTITY: "-"
+
+  WideOpen:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+      - path: Engine
+        excludes: ["*.json"]
+      - path: Models
+        optional: true
+        excludes: ["*.md", "*.txt"]
+    info:
+      path: App/Info.plist
+      properties:
+        UILaunchScreen: { UIColorName: LaunchGround }
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.napatel.wideopen
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Wide Open
+        INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: "Saves the finished picture to your library."
+        INFOPLIST_KEY_NSCameraUsageDescription: "Takes a photo to put behind a different lens."
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        COREML_CODEGEN_LANGUAGE: None
+        CODE_SIGN_STYLE: Automatic
+        CURRENT_PROJECT_VERSION: 1
+        MARKETING_VERSION: "0.1"
