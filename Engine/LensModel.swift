@@ -10,8 +10,9 @@ enum DistanceMapping: String, CaseIterable, Sendable, Codable {
 }
 
 struct LensSettings: Equatable, Sendable, Codable {
-    var focal: Double = 50          // mm, 35 mm-equivalent
-    var aperture: Double = 1.4      // f-number
+    var focal: Double = 50          // mm, as engraved on the lens
+    var aperture: Double = 1.4      // f-number, as engraved
+    var crop: Double = 1            // sensor it was made for: 1.5 APS-C, 1 full frame, 0.79 medium format
     var mapping: DistanceMapping = .sameFraming
 
     var edge: Double = 0            // -1 … 1
@@ -23,36 +24,41 @@ struct LensSettings: Equatable, Sendable, Codable {
     var highlights: Double = 0.5    // 0 … 1 recovered highlight energy
     var glow: Double = 0.1          // 0 … 1 veiling glare
     var falloff: Double = 0.2       // 0 … 1 corner darkening
+
+    /// Full-frame equivalents: same view and same depth of field.
+    var focal35: Double { focal * crop }
+    var aperture35: Double { aperture * crop }
 }
 
-/// A lens described by its optical design. No brands: these are generic formulas.
+/// A lens from the real world. Focal length, maximum aperture and format are its actual
+/// specifications. The character (swirl, edge, fringing…) is set by eye from what each lens is
+/// known for; none of it is measured.
 struct LensPreset: Identifiable, Hashable, Sendable {
-    let id: String
+    let id: String      // also the picture's name
     let name: String
-    let design: String
     let settings: LensSettings
     static func == (a: Self, b: Self) -> Bool { a.id == b.id }
     func hash(into h: inout Hasher) { h.combine(id) }
 
+    static let standard = all.first { $0.id == "fuji56" }!
     static let all: [LensPreset] = [
-        .init(id: "asph35", name: "Reportage 35", design: "Aspherical retrofocus",
-              settings: .init(focal: 35, aperture: 1.4, edge: 0.15, swirl: 0.15, dispersion: 0.15, highlights: 0.5, glow: 0.06, falloff: 0.35)),
-        .init(id: "gauss50", name: "Gauss 50", design: "Six-element double Gauss",
-              settings: .init(focal: 50, aperture: 1.2, edge: 0.25, swirl: 0.3, dispersion: 0.3, highlights: 0.55, glow: 0.12, falloff: 0.3)),
-        .init(id: "apo56", name: "Velvet 56", design: "Apodised double Gauss",
-              settings: .init(focal: 56, aperture: 1.2, edge: -0.85, swirl: 0.1, dispersion: 0.05, highlights: 0.45, glow: 0.08, falloff: 0.2)),
-        .init(id: "por85", name: "Portrait 85", design: "Fast telephoto",
-              settings: .init(focal: 85, aperture: 1.2, edge: -0.15, swirl: 0.15, dispersion: 0.12, highlights: 0.5, glow: 0.06, falloff: 0.2)),
-        .init(id: "med63", name: "Medium 63", design: "Medium-format plan-apochromat",
-              settings: .init(focal: 63, aperture: 1.3, edge: -0.3, swirl: 0.05, dispersion: 0, highlights: 0.5, glow: 0.03, falloff: 0.12)),
-        .init(id: "swirl58", name: "Swirl 58", design: "Petzval-field Biotar type",
-              settings: .init(focal: 58, aperture: 2.0, edge: 0.45, swirl: 1.0, dispersion: 0.25, highlights: 0.6, glow: 0.18, falloff: 0.5)),
-        .init(id: "bubble100", name: "Bubble 100", design: "Over-corrected triplet",
-              settings: .init(focal: 100, aperture: 2.8, edge: 1.0, swirl: 0.1, dispersion: 0.25, highlights: 0.8, glow: 0.2, falloff: 0.2)),
-        .init(id: "ana40", name: "Scope 40", design: "2× front anamorphic",
-              settings: .init(focal: 60, aperture: 1.8, edge: 0.1, squeeze: 1.0, swirl: 0.1, dispersion: 0.2, highlights: 0.7, glow: 0.25, falloff: 0.35)),
-        .init(id: "mirror250", name: "Mirror 250", design: "Catadioptric, hollow pupil",
-              settings: .init(focal: 135, aperture: 2.8, edge: 0.2, hollow: 1.0, dispersion: 0, highlights: 0.8, glow: 0.05, falloff: 0.3)),
+        .init(id: "canon22", name: "Canon STM", settings: .init(focal: 22, aperture: 2, crop: 1.6, edge: 0.2, swirl: 0.35, dispersion: 0.15, highlights: 0.5, glow: 0.06, falloff: 0.45)),
+        .init(id: "fuji35", name: "Fuji XF35", settings: .init(focal: 35, aperture: 1.4, crop: 1.53, edge: 0.15, swirl: 0.25, dispersion: 0.35, highlights: 0.5, glow: 0.14, falloff: 0.3)),
+        .init(id: "fuji56", name: "Fuji XF56 WR", settings: .init(focal: 56, aperture: 1.2, crop: 1.53, edge: -0.1, swirl: 0.2, dispersion: 0.12, highlights: 0.5, glow: 0.06, falloff: 0.2)),
+        .init(id: "fuji56apd", name: "Fuji XF56 APD", settings: .init(focal: 56, aperture: 1.2, crop: 1.53, edge: -0.85, swirl: 0.1, dispersion: 0.12, highlights: 0.45, glow: 0.08, falloff: 0.2)),
+        .init(id: "hassel80", name: "Hasselblad XCD", settings: .init(focal: 80, aperture: 1.9, crop: 0.79, edge: -0.25, swirl: 0.1, dispersion: 0.03, highlights: 0.5, glow: 0.03, falloff: 0.15)),
+        .init(id: "helios", name: "Helios 44-2", settings: .init(focal: 58, aperture: 2, edge: 0.4, swirl: 1, dispersion: 0.25, highlights: 0.6, glow: 0.2, falloff: 0.45)),
+        .init(id: "leica35", name: "Summilux 35", settings: .init(focal: 35, aperture: 1.4, edge: 0.15, swirl: 0.2, dispersion: 0.15, highlights: 0.5, glow: 0.08, falloff: 0.5)),
+        .init(id: "planar50", name: "Planar 50", settings: .init(focal: 50, aperture: 1.4, edge: 0.35, swirl: 0.3, dispersion: 0.4, highlights: 0.55, glow: 0.14, falloff: 0.35)),
+        .init(id: "planar85", name: "Planar 85", settings: .init(focal: 85, aperture: 1.4, edge: 0.15, swirl: 0.2, dispersion: 0.4, highlights: 0.5, glow: 0.12, falloff: 0.25)),
+        .init(id: "canon85", name: "Canon 85L", settings: .init(focal: 85, aperture: 1.2, edge: -0.15, swirl: 0.25, dispersion: 0.35, highlights: 0.5, glow: 0.12, falloff: 0.3)),
+        .init(id: "noct58", name: "Nikon Noct", settings: .init(focal: 58, aperture: 0.95, edge: -0.05, swirl: 0.25, dispersion: 0.05, highlights: 0.55, glow: 0.04, falloff: 0.35)),
+        .init(id: "sony135", name: "Sony 135 GM", settings: .init(focal: 135, aperture: 1.8, edge: -0.1, swirl: 0.12, dispersion: 0.03, highlights: 0.5, glow: 0.03, falloff: 0.15)),
+        .init(id: "stf135", name: "Minolta STF", settings: .init(focal: 135, aperture: 2.8, edge: -1, dispersion: 0.05, highlights: 0.45, glow: 0.05, falloff: 0.15)),
+        .init(id: "trioplan", name: "Trioplan 100", settings: .init(focal: 100, aperture: 2.8, edge: 1, swirl: 0.1, dispersion: 0.25, highlights: 0.85, glow: 0.22, falloff: 0.2)),
+        .init(id: "petzval", name: "Petzval 85", settings: .init(focal: 85, aperture: 2.2, edge: 0.2, swirl: 1, dispersion: 0.3, lateral: 0.2, highlights: 0.6, glow: 0.25, falloff: 0.6)),
+        .init(id: "cooke", name: "Cooke Ana 2×", settings: .init(focal: 50, aperture: 2.3, edge: 0.1, squeeze: 1, swirl: 0.15, dispersion: 0.25, lateral: 0.2, highlights: 0.7, glow: 0.25, falloff: 0.35)),
+        .init(id: "reflex500", name: "Reflex 500", settings: .init(focal: 500, aperture: 8, edge: 0.2, hollow: 1, highlights: 0.8, glow: 0.05, falloff: 0.3)),
     ]
 }
 
@@ -67,7 +73,7 @@ struct ThinLens: Sendable {
 
     /// Signed blur radius in pixels; positive is behind the focal plane.
     func radius(inverseMetres iz: Double) -> Double {
-        let f = settings.focal, p = photoFocal, n = settings.aperture
+        let f = settings.focal35, p = photoFocal, n = settings.aperture35
         let mm: Double
         switch settings.mapping {
         case .samePosition:

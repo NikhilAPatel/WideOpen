@@ -137,7 +137,7 @@ final class LensRenderer: @unchecked Sendable {
         let gain = Float(1 + 14 * s.highlights * s.highlights)
         var u = LensUniforms(size: .init(Float(w), Float(h)), diag: Float(scene.diagonal),
                              maxRadius: Float(scene.diagonal) * 0.07,
-                             photoFocal: Float(scene.photoFocal), lensFocal: Float(s.focal), fNumber: Float(s.aperture),
+                             photoFocal: Float(scene.photoFocal), lensFocal: Float(s.focal35), fNumber: Float(s.aperture35),
                              focus: Float(max(focus, 0.05)), mapping: s.mapping == .sameFraming ? 0 : 1,
                              swirl: Float(s.swirl), squeeze: Float(s.squeeze), dispersion: Float(s.dispersion),
                              lateral: Float(s.lateral), glow: Float(s.glow), falloff: Float(s.falloff),

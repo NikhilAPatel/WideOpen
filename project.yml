@@ -21,6 +21,16 @@ targets:
         ENABLE_HARDENED_RUNTIME: NO
         CODE_SIGN_IDENTITY: "-"
 
+  lensart:
+    type: tool
+    platform: macOS
+    sources: [Art]
+    settings:
+      base:
+        PRODUCT_NAME: lensart
+        ENABLE_HARDENED_RUNTIME: NO
+        CODE_SIGN_IDENTITY: "-"
+
   WideOpen:
     type: application
     platform: iOS
@@ -48,8 +58,8 @@ targets:
         TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Wide Open
-        INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: "Saves the finished picture to your library."
-        INFOPLIST_KEY_NSCameraUsageDescription: "Takes a photo to put behind a different lens."
+        INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: "Saves each finished photo to your library."
+        INFOPLIST_KEY_NSCameraUsageDescription: "Takes the photos you put behind a lens."
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         COREML_CODEGEN_LANGUAGE: None

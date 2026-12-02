@@ -42,7 +42,7 @@ enum Param: String, CaseIterable, Identifiable {
     var range: ClosedRange<Double> {
         switch self {
         case .aperture: 0.95...16
-        case .focal: 24...200
+        case .focal: 14...500
         case .focus: 0.15...50
         case .dispersion, .lateral, .edge, .swirl: -1...1
         case .oval, .hollow, .highlights, .glow, .falloff: 0...1
@@ -58,7 +58,7 @@ enum Param: String, CaseIterable, Identifiable {
     var marks: [Double] {
         switch self {
         case .aperture: [0.95, 1.2, 1.4, 2, 2.8, 4, 5.6, 8, 11, 16]
-        case .focal: [24, 28, 35, 50, 58, 85, 105, 135, 200]
+        case .focal: [14, 22, 28, 35, 50, 58, 85, 100, 135, 200, 300, 500]
         case .focus: [0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.7, 1, 1.5, 2, 3, 5, 10, 50]
         case .dispersion, .lateral, .edge, .swirl: [-1, -0.5, 0, 0.5, 1]
         case .oval, .hollow, .highlights, .glow, .falloff: [0, 0.25, 0.5, 0.75, 1]
@@ -102,7 +102,7 @@ enum Param: String, CaseIterable, Identifiable {
     var ringLength: Double {
         switch self {
         case .aperture: 620
-        case .focal: 560
+        case .focal: 760
         case .focus: 900
         default: 420
         }

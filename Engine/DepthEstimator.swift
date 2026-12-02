@@ -41,7 +41,9 @@ actor DepthEstimator {
 
     private let model: MLModel
     private let size: Size
-    private let fovModel: MLModel?
+    private let fovURL: URL?
+    private let units: MLComputeUnits
+    private var loadedFOV: MLModel?
     private(set) var lastTiming: [(String, Double)] = []
 
     init(depthModel url: URL, fovModel fovURL: URL?, size: Size = DepthEstimator.standard,
@@ -51,13 +53,18 @@ actor DepthEstimator {
         config.functionName = size.function
         model = try MLModel(contentsOf: try Self.compiled(url), configuration: config)
         self.size = size
-        if let fovURL {
-            let c = MLModelConfiguration()
-            c.computeUnits = units
-            fovModel = try? MLModel(contentsOf: try Self.compiled(fovURL), configuration: c)
-        } else {
-            fovModel = nil
-        }
+        self.units = units
+        self.fovURL = fovURL
+    }
+
+    /// Only photos without a focal length need this, so it loads on first use.
+    private func fovModel() throws -> MLModel? {
+        if let loadedFOV { return loadedFOV }
+        guard let fovURL else { return nil }
+        let c = MLModelConfiguration()
+        c.computeUnits = units
+        loadedFOV = try MLModel(contentsOf: Self.compiled(fovURL), configuration: c)
+        return loadedFOV
     }
 
     /// Compiles once and keeps the result in Caches. `compileModel` leaves a fresh copy in the
@@ -285,7 +292,7 @@ actor DepthEstimator {
 
     private func estimateFocal(_ image: CGImage) throws -> Double {
         let W = Double(image.width), H = Double(image.height)
-        guard let fovModel else { return 26 / 43.267 * hypot(W, H) } // main-camera guess
+        guard let fovModel = try fovModel() else { return 26 / 43.267 * hypot(W, H) } // main-camera guess
         // The estimator wants a real 16:9 picture: padding fools it, a centre crop does not.
         let a = 896.0 / 512.0
         let w = min(W, H * a), h = w / a

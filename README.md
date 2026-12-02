@@ -1,5 +1,8 @@
 # Wide Open
 
+A camera app. Pick a lens, shoot, and each photo develops in the background as if that lens had
+taken it. Tap the thumbnail to change the lens, focus or aperture afterwards.
+
 Puts a photo behind a different lens: Depth Pro 2 measures the scene, then a layered,
 occlusion-aware renderer applies a thin lens using one five-component circular-separable
 convolution.
@@ -25,6 +28,13 @@ the depth saved in Portrait photos, and another depth model can replace
    hollow are linear weights on the same five; swirl and oval use xᵀQx, which still separates.
 5. **Finish**: recovered highlights, lateral colour, glow, falloff.
 
+## The lenses
+
+Focal length, maximum aperture and format are each lens's real specifications, and the blur
+follows from them. The character (swirl, edge, fringing, glow) is set by eye from what each lens
+is known for; nothing is measured. The pictures are path traced by `Art/` from simple lathe
+shapes. Lens and company names belong to their owners, who have nothing to do with this project.
+
 ## How close it gets
 
 `./check.sh` renders a synthetic scene with perfect depth and compares it with a brute-force
@@ -42,6 +52,7 @@ five-component numbers were one of the starting points for this fit.
     echo 'DEVELOPMENT_TEAM = <your team>' > Local.xcconfig
     xcodegen generate && open WideOpen.xcodeproj
     scripts/testflight.sh # internal-only build for the owner's own phone
+    build/Build/Products/Release/lensart App/Assets.xcassets/Lenses  # redraw lens pictures
     ./check.sh            # optics: CPU vs GPU, flat field, ray-traced ground truth
 
 Needs iOS 27.1 (hinge and fold APIs). The simulator runs depth on the CPU without tiles, so

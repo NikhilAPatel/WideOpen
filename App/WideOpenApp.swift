@@ -2,11 +2,11 @@ import SwiftUI
 
 @main
 struct WideOpenApp: App {
-    @State private var model = EditorModel()
+    @State private var app = AppModel()
 
     var body: some Scene {
         WindowGroup {
-            RootView(model: model)
+            RootView(app: app)
                 .preferredColorScheme(.dark)
                 .tint(.engraving)
         }

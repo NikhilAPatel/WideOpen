@@ -132,7 +132,7 @@ case "coc":
             var iz = [Float](repeating: 0, count: w * h)
             for i in iz.indices { iz[i] = Float(i % w) / Float(w) * 4 }
             z.replace(region: MTLRegionMake2D(0, 0, w, h), mipmapLevel: 0, withBytes: &iz, bytesPerRow: w * 4)
-            var s = plain; s.focal = f; s.aperture = n; s.mapping = mapping
+            var s = plain; s.focal = f; s.aperture = n; s.mapping = mapping; s.crop = f < 60 ? 1.53 : 0.79
             let scene = renderer.makeScene(photo: p, inverseDepth: z, photoFocal: pf)
             let r = try renderer.render(scene, settings: s, focus: focus)
             var raw = [SIMD2<Float16>](repeating: .zero, count: w * h)
@@ -166,7 +166,7 @@ case "presets":
     let scene = renderer.makeScene(photo: p, inverseDepth: z, photoFocal: 50)
     for preset in LensPreset.all {
         var s = preset.settings
-        s.glow = 0; s.highlights = 0
+        s.glow = 0; s.highlights = 0; s.focal = 85; s.aperture = 1.4; s.crop = 1 // same blur, so only character differs
         let r = try renderer.render(scene, settings: s, focus: 1.3, recoverHighlights: false)
         savePNG(try renderer.makeCGImage(r.image), "\(args[2])/preset_\(preset.id).png")
     }
